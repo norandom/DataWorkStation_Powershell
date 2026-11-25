@@ -8,7 +8,9 @@ $shimDirectory = Join-Path $env:USERPROFILE '.local/bin'
 $shim = Join-Path $shimDirectory 'dagger.cmd'
 $launcher = Join-Path $PSScriptRoot 'Invoke-Dagger.ps1'
 $shimContent = "@echo off`r`npwsh.exe -NoLogo -NoProfile -File `"$launcher`" %*`r`nexit /b %errorlevel%`r`n"
-$podman = Join-Path $env:ProgramFiles 'RedHat/Podman/podman.exe'
+# Dagger runs its engine as a Docker Desktop container; the engine cache lives in its D: data disk.
+& pwsh.exe -NoLogo -NoProfile -File (Join-Path $PSScriptRoot 'Set-DockerDesktopState.ps1') -Mode $(if ($Mode -eq 'Test') { 'Test' } else { 'Ensure' })
+if ($LASTEXITCODE) { throw 'Docker Desktop state is incomplete.' }
 if ($Mode -ne 'Test') {
     if (-not (Test-Path $binary)) {
         $storage = if ($env:DEVELOPER_STORAGE_ROOT) { $env:DEVELOPER_STORAGE_ROOT } else { 'D:\BuildArtifacts' }
@@ -25,19 +27,15 @@ if ($Mode -ne 'Test') {
 $checks = [ordered]@{
     NativeCli = Test-Path $binary
     Launcher = ((Test-Path $shim) -and (Get-Content $shim -Raw) -eq $shimContent)
-    RootfulMachine = $false
 }
 if ($checks.NativeCli) {
     $version = & pwsh.exe -NoLogo -NoProfile -File $launcher version
     $checks.NativeCli = $LASTEXITCODE -eq 0 -and "$version" -match "dagger v$([regex]::Escape($configuration.Version))(?:\s|$)"
 }
-if (Test-Path $podman) {
-    $machine = & $podman machine inspect $configuration.Machine | ConvertFrom-Json
-    if ($LASTEXITCODE -eq 0) { $checks.RootfulMachine = [bool]$machine.Rootful }
-}
 $checks.GetEnumerator() | ForEach-Object { Write-Host "$($_.Key): $($_.Value)" }
-if ($checks.Values -contains $false) { throw 'Windows Dagger state incomplete. Install Podman and explicitly configure its machine with podman machine set --rootful.' }
+if ($checks.Values -contains $false) { throw 'Windows Dagger state incomplete. Run this script with -Mode Ensure.' }
 if ($Mode -ne 'Test') {
+    # Starts the pinned engine container if needed; Docker Desktop must be running.
     & pwsh.exe -NoLogo -NoProfile -File $launcher core version
-    if ($LASTEXITCODE) { throw 'Dagger engine verification failed.' }
+    if ($LASTEXITCODE) { throw 'Dagger engine verification failed. Start Docker Desktop and retry.' }
 }

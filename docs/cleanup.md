@@ -72,6 +72,99 @@ WSL distributions can be moved while stopped with `wsl --manage Debian --move D:
 Use a new destination directory and keep the registered distribution name. `compact-wsl` resolves
 the registered path, so it continues to work after relocation.
 
+### Tool-cache cleanup
+
+Use the human command from a repository working directory:
+
+```powershell
+cleanup-dev                         # read-only plan, all supported tools
+cleanup-dev -Target Uv -Measure     # measure just this cache
+cleanup-dev -Target Dagger -Measure # query the already-running pinned engine
+cleanup-dev -Target Uv,Pnpm,Dagger -Run
+cleanup-dev -Target Uv,Pnpm,Dagger -Run -Force
+cleanup-dev -Target Npm -Purge -Run
+cleanup-dev -Target Npx -Purge -Force -Run
+```
+
+Without a loaded profile, use `pwsh -NoProfile -File .\scripts\Invoke-DeveloperCleanup.ps1`
+with the same options. PowerShell array arguments are easiest through `cleanup-dev` or direct
+script invocation (`& .\scripts\Invoke-DeveloperCleanup.ps1 -Target Uv,Pnpm`).
+`-Json` emits the plan, argument arrays, statuses and optional inventory for automation.
+`-Run -WhatIf` previews the execution boundary without running cleanup commands.
+
+Only tool-owned caches and the configured global Cargo target are in scope. No project names,
+project build-directory discovery, temporary-directory sweeps, session history, backup deletion,
+Docker image pruning or volume pruning are included. Plans do not start Docker Desktop or Dagger.
+Busy tools are skipped normally; only blocked or failed actions cause a failing run. JSON exposes
+`HasSkippedActions` independently of `Succeeded`. Node processes block npm/pnpm only when their command
+lines identify the relevant package manager, reference its cache, or cannot be read. uv processes
+still block unforced cleanup because they can hold uv cache locks for the lifetime of a command.
+`-Force` bypasses the script's busy checks for Uv, Npm, Npx and Pnpm only; it also passes uv's native
+`--force` to bypass its in-use check. This can conflict with concurrent cache users; it is an explicit
+override, not a guarantee of safe concurrent deletion. pnpm receives no unsupported force flag.
+Force does not imply `-Purge`, bypass path validation, stop processes, or override Cargo/Dagger guards.
+Missing tools and intentionally unsupported cleanup modes are reported as skipped.
+
+| Target | Routine mode | Explicit `-Purge` mode |
+| --- | --- | --- |
+| Uv | `uv cache prune` | `uv cache clean` |
+| Npm | `npm cache verify` (also collects unneeded data) | `npm cache clean --force` |
+| Npx | Report only | `npm cache npx rm --force` (requires a recent npm) |
+| Pnpm | `pnpm store prune`, using configured `store-dir` | Skipped; use routine pruning |
+| Cargo | Report only; Cargo manages download-cache aging | Clean global `CARGO_TARGET_DIR`, with an explicit manifest |
+| Bun | Report only | `bun pm cache rm` |
+| Pip | Report only | `pip cache purge` |
+| Go | Report only; Go ages build cache | `go clean -cache`; module downloads retained |
+| Nuget | Report only | `dotnet nuget locals global-packages --clear` |
+| Dagger | Prune with configured disk-space targets | Prune all releasable engine cache entries |
+
+Full purges require named targets; `-Target All -Purge` is rejected. Cache environment variables and
+pnpm's configured store are honored, but paths outside `DEVELOPER_STORAGE_ROOT`, drive roots and
+paths traversing junctions are rejected. The script invokes native cleanup commands; it does not
+recursively delete arbitrary directories. Future installs/builds may need downloads and rebuilding.
+
+Cargo's installed executables and metadata in `CARGO_HOME` are retained. To clear the **whole shared
+global build target**, first stop Rust builds and editor background checks, then pass a real manifest:
+
+```powershell
+cleanup-dev -Target Cargo -Purge -CargoManifest D:\Source\your-crate\Cargo.toml
+cleanup-dev -Target Cargo -Purge -CargoManifest D:\Source\your-crate\Cargo.toml -Run
+```
+
+The manifest supplies Cargo workspace context; it does **not** limit deletion to that project.
+Only the configured global `CARGO_TARGET_DIR` is selected. The command overrides Cargo's intermediate
+build directory to the same reviewed location and requires the target's `.rustc_info.json` marker.
+It neither discovers nor cleans project-specific build trees.
+
+### Cache budgets and rapid growth
+
+`config/developer-cleanup.psd1` contains editable advisory budgets. `-Measure` reports logical file
+sizes against them for selected tool caches; it can be slow for millions of files. It skips links,
+reports enumeration errors and may count hard-linked data more than once. These figures are **not**
+reclaimable disk-space estimates. Inventory is measured before cleanup. Save successive JSON reports
+to a tool-specific artifact directory if you want to compare growth over time.
+
+There is no universal hard maximum across these tools. Exceeding an advisory budget never causes
+automatic deletion. Cargo's downloaded dependencies and Go's compiled cache have native age-based
+collection; Cargo build targets, npm and uv need separate cleanup policy. Build-output growth can
+dominate downloaded package caches. Purging downloads will not shrink unrelated build trees.
+
+Dagger routine runs use the configuration's `MaxUsedSpace = 40GB`, `TargetSpace = 30GB`,
+`ReservedSpace = 10GB` and `MinFreeSpace = 20GB`. These are GC targets inside the Docker Desktop data disk,
+not a hard quota. The script uses `Invoke-Dagger.ps1` and the pinned engine, verifies the current
+`desktop-linux` Docker context, and requires the exact engine container to be running. It never removes
+the engine, its volume, other containers or Debian Docker data. Engine GC preserves unreleasable
+entries, so a target may not be reachable. Reclaiming guest space does not automatically shrink the
+Windows VHDX; compaction remains a separate explicit operation.
+
+These Dagger targets apply to **explicit cleanup runs**, not continuously. To make Dagger enforce
+automatic GC targets between runs, persist a `gc` policy in its mounted `/etc/dagger/engine.json`
+and restart the engine in an idle window. This script does not change that configuration or restart
+running services. See [Dagger engine configuration](https://docs.dagger.io/reference/config-files/engine-json/),
+[Cargo cache configuration](https://doc.rust-lang.org/cargo/reference/config.html#cache),
+[uv cache management](https://docs.astral.sh/uv/concepts/cache/),
+[npm cache](https://docs.npmjs.com/cli/cache/) and [pnpm store](https://pnpm.io/cli/store).
+
 ## Protect drive roots
 
 Inspect root-only write grants with `pwsh -NoProfile -File .\scripts\Set-DriveRootWriteAccess.ps1 -Mode Test`.

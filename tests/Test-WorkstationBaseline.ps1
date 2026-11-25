@@ -682,7 +682,7 @@ function Test-DeveloperTools {
     $deploySource = Get-Content -LiteralPath (Join-Path $repositoryRoot 'linux\developer_tools.py') -Raw
     Assert-True ($homebrew.Prefix -eq '/home/linuxbrew/.linuxbrew' -and $automation.Homebrew -like '/home/linuxbrew/*') 'Homebrew and uv remain inside the selected Debian distribution'
     Assert-True ($automation.PyinfraVersion -match '^\d+\.\d+\.\d+$' -and $automationSource -match 'uv tool install --force "pyinfra==\$\(\$configuration\.PyinfraVersion\)"') 'pyinfra is pinned in an isolated uv tool environment inside Debian'
-    Assert-True ($developer.Dagger.Version -match '^\d+\.\d+\.\d+$' -and $developer.Dagger.EngineImage -eq "registry.dagger.io/engine:v$($developer.Dagger.Version)") 'Windows CLI and Podman engine versions match'
+    Assert-True ($developer.Dagger.Version -match '^\d+\.\d+\.\d+$' -and $developer.Dagger.EngineImage -eq "registry.dagger.io/engine:v$($developer.Dagger.Version)") 'Windows CLI and Dagger engine image versions match'
     Assert-True ($deploySource -match 'present=False') 'Debian deploy removes migrated Dagger'
     Assert-True ($developerSource -match 'Set-WindowsDaggerState.ps1') 'developer tools use Windows Dagger state'
     Assert-True ($developerSource -match '& \$uv tool install --upgrade semgrep') 'Semgrep uses an isolated host uv tool environment'

@@ -350,7 +350,7 @@
             SupportedModes = @('Test', 'Ensure', 'Reinitialize')
             Privileged = $true
             Destructive = $false
-            Description = 'Optional legacy Docker daemon in Debian; Windows Dagger uses Podman.'
+            Description = 'Optional legacy Docker daemon in Debian; Windows Dagger uses Docker Desktop.'
         }
         @{
             Name = 'DeveloperTools'

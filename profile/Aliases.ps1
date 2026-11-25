@@ -291,6 +291,10 @@ function global:compact-wsl {
     & (Join-Path $env:USERPROFILE 'Source\PowerShell\scripts\Invoke-WslCompaction.ps1') @args
 }
 
+function global:cleanup-dev {
+    & (Join-Path $env:USERPROFILE 'Source\PowerShell\scripts\Invoke-DeveloperCleanup.ps1') @args
+}
+
 function global:cleanup-traces {
     [CmdletBinding()]
     param([switch] $Run, [switch] $ConfirmCleanup, [int] $RetentionDays, [switch] $Json)
@@ -644,13 +648,7 @@ function global:nixos-check {
         -File (Join-Path $env:USERPROFILE 'Source\PowerShell\scripts\Set-NixOsWslState.ps1') -Mode Test @args
 }
 
-function global:docker {
-    & podman.exe @args
-}
-
-function global:docker-compose {
-    & podman.exe compose @args
-}
+# `docker` and `docker compose` resolve to Docker Desktop's own CLI on the user PATH.
 
 if (-not (Get-Command ssh-copy-id.exe -CommandType Application -ErrorAction Ignore)) {
     function global:ssh-copy-id {

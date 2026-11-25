@@ -94,6 +94,11 @@ Use `update -Target ArtCraft -Run` for the installed Craft suite; see
 | `cleanup-windows -Run -ConfirmRestorePoints` | Run component/update cleanup and delete old C: shadow copies while keeping the newest one. |
 | `cleanup-traces [-RetentionDays N]` | Plan expired inactive items under the configured trace root. |
 | `cleanup-traces -Run -ConfirmCleanup` | Delete only the reviewed expired inactive trace candidates. |
+| `cleanup-dev [-Target Uv,Npm,Pnpm,Dagger] [-Measure] [-Json]` | Plan tool-cache cleanup; optional logical sizes and advisory budgets. |
+| `cleanup-dev -Target Uv,Pnpm,Dagger -Run` | Prune selected idle tool caches; Dagger uses the pinned engine on Docker Desktop. |
+| `cleanup-dev -Target Npm -Purge -Run` | Explicitly clear a selected tool cache instead of routine pruning. |
+| `cleanup-dev -Target Uv,Pnpm -Force -Run` | Explicitly bypass package-cache busy guards; uv also bypasses its native in-use check. |
+| `cleanup-dev -Target Npx -Purge -Force -Run` | Remove the npx cache through npm, explicitly overriding busy guards. |
 
 Prefetch, event logs, shader and thumbnail caches, crash dumps, driver packages, Downloads, Recycle
 Bin, and Windows rollback material are excluded from the Windows cleanup profile. Trace cleanup uses
@@ -405,21 +410,21 @@ SmartScreen and SaveZone are independent controls. Disabling SaveZone affects fu
 
 Taildrive is a persistent WebDAV file server inside the Tailnet, locally reachable at `http://100.100.100.100:8080`. Before creating a share, merge the entries from `config/taildrive-policy.hujson` into the existing Tailnet policy. Existing `nodeAttrs` and `grants` must not be replaced.
 
-## Container engines in Debian WSL
+## Container engines
 
 | Command | Purpose |
 |---|---|
-| `docker ps` | Run the Debian Docker CLI from PowerShell. WSL starts on demand. |
-| `docker compose ...` | Use the installed Docker Compose plugin inside Debian. |
-| `docker-compose ...` | Compatibility wrapper for `docker compose`. |
+| `docker ps` | Run the Windows Docker Desktop CLI. Start Docker Desktop first. |
+| `docker compose ...` | Use Docker Desktop's bundled Compose plugin. |
+| `wsl-dev docker ps` | Use the separate legacy Docker daemon inside Debian. |
 | `wsl-mw podman info --format json` | Inspect local rootless Podman in `Debian-MW`. |
-| `wsl --terminate Debian` | Stop Debian and its Docker daemon. A later Docker command starts Debian again. |
+| `wsl --terminate Debian` | Stop Debian and its legacy Docker daemon. |
 
-The ordinary Docker wrappers are defined only when the corresponding native Windows executable is absent. This means Docker Desktop or another Windows Docker CLI can take precedence if installed later. Direct malware-runtime diagnosis uses the generic `wsl-mw` boundary and its dedicated distro/user from `config.json`; there is no runtime-specific malware alias or Compose wrapper.
+Direct malware-runtime diagnosis uses the generic `wsl-mw` boundary and its dedicated distro/user from `config.json`; there is no runtime-specific malware alias or Compose wrapper.
 
-Windows PowerShell `docker ...` forwards to `podman.exe ...`; `docker-compose ...` forwards to `podman.exe compose ...`, as does `docker compose ...`. Install Podman Desktop, Podman, and the Docker Compose provider using the Windows package declaration before applying these profile wrappers. Start the Windows engine with `podman machine start podman-machine-default`. Its dedicated WSL disk lives at `D:\Docker\wsldist\podman-machine-default\ext4.vhdx`. The default Podman machine storage directory `%USERPROFILE%\.local\share\containers\podman\machine\wsl` is a Windows junction targeting `D:\Docker`, so Podman Desktop also uses D: for this storage. These wrappers provide CLI convenience, not complete Docker API compatibility.
+Windows `docker`, `docker compose` and `docker-compose` are Docker Desktop's own CLI from `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin`; the profile defines no wrappers. Install it with the Windows package declaration (`Docker.DockerDesktop`, per-user). Its `docker-desktop` WSL distro lives at `D:\Docker\main` and its data disk at `D:\Docker\disk\docker_data.vhdx`, pinned through `CustomWslDistroDir` in `%APPDATA%\Docker\settings-store.json` before the first start. Check it with `pwsh -NoProfile -File scripts/Set-DockerDesktopState.ps1 -Mode Test`. `-Mode Ensure` sets the location on a fresh install, removes the retired Podman `docker.cmd`/`docker-compose.cmd` launchers and the `podman-machine-default` Docker context. It never moves an existing disk; use Docker Desktop Settings > Resources > Advanced > Disk image location for that. Deleting the retired `podman-machine-default` WSL distro and its disk needs the explicit `-RemoveRetiredDistributions` switch.
 
-Use `dagger ...` for native Windows Dagger CI on Podman, or `pwsh -NoProfile -File scripts/Invoke-Dagger.ps1 ...` for agent automation. Debian Dagger has been removed. Use `wsl-dev docker ...` for unrelated existing Debian Docker applications. `Debian-MW` is a clean, separately managed distro with daemonless rootless Podman and user-scoped storage beneath `/home/mc/.local/share/containers`. Its Podman API socket remains disabled. Do not use `Debian` for untrusted analysis, and do not add Dagger to `Debian-MW`. For best filesystem performance, keep ordinary container projects in Debian's Linux filesystem rather than under `/mnt/c`.
+Use `dagger ...` for native Windows Dagger CI on Docker Desktop, or `pwsh -NoProfile -File scripts/Invoke-Dagger.ps1 ...` for agent automation. Debian Dagger has been removed. Use `wsl-dev docker ...` for unrelated existing Debian Docker applications. `Debian-MW` is a clean, separately managed distro with daemonless rootless Podman and user-scoped storage beneath `/home/mc/.local/share/containers`. Its Podman API socket remains disabled. Do not use `Debian` for untrusted analysis, and do not add Dagger to `Debian-MW`. For best filesystem performance, keep ordinary container projects in Debian's Linux filesystem rather than under `/mnt/c`.
 
 ## Windows event logs
 
@@ -685,7 +690,7 @@ it does not make arbitrary containers safe. Both commands read ignored `config.j
 selection, and refuse to use the same distribution for developer and malware state. With no
 arguments they open the selected distribution; with arguments they execute that command directly.
 
-`docker`, `docker-compose`, `rsync`, and `wslpath` use `wsl-dev`. Direct Podman diagnosis uses
+`rsync` and `wslpath` use `wsl-dev`; Windows `docker` is the Docker Desktop CLI. Direct Podman diagnosis uses
 `wsl-mw podman ...`; malware analysis itself uses the policy-gated `malware-container` commands.
 
 ## Quantitative research commands

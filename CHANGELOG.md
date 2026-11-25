@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Replace the Windows Podman machine with Docker Desktop: declare `Docker.DockerDesktop`, pin its WSL disk to `D:\Docker`, and run the pinned Dagger engine as a Docker container.
+- Add `scripts/Set-DockerDesktopState.ps1` to verify the disk location, retire managed Podman launchers and contexts, and explicitly unregister the old `podman-machine-default` distro.
+- Remove the Windows Podman launchers and profile `docker` wrappers; `Debian-MW` keeps its rootless Podman.
+- Add `cleanup-dev` (`scripts/Invoke-DeveloperCleanup.ps1`) for plan-first, tool-native cleanup of uv, npm, npx, pnpm, Cargo, Bun, pip, Go, NuGet and Dagger caches with advisory budgets.
+
 ## 4.10.0 - 2026-10-31
 
 - Update OpenCode Desktop and both Windows and NixOS-AI CLI declarations to 2.2.5, using the official v2 download service and `@opencode/cli` packages with refreshed integrity locks.

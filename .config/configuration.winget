@@ -4,22 +4,10 @@ metadata:
     processor:
       identifier: dscv3
 resources:
-  - name: Podman Desktop
+  - name: Docker Desktop
     type: Microsoft.WinGet/Package
     properties:
-      id: RedHat.Podman-Desktop
-      source: winget
-      useLatest: true
-  - name: Podman
-    type: Microsoft.WinGet/Package
-    properties:
-      id: RedHat.Podman
-      source: winget
-      useLatest: true
-  - name: Docker Compose provider for Podman
-    type: Microsoft.WinGet/Package
-    properties:
-      id: Docker.DockerCompose
+      id: Docker.DockerDesktop
       source: winget
       useLatest: true
   - name: Windows Memory Cleaner

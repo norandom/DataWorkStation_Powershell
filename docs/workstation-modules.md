@@ -113,7 +113,7 @@ The routing DSL is `config/workstation-modules.psd1`.
 | `AiNixOsWsl` | **no** | `Packages` | restricted NixOS-AI generation with OpenCode, maintenance-owned nono, and fail-closed integrity checks |
 | `DeveloperDocker` | no | `LinuxAutomation` | pyinfra-adopted optional legacy Docker daemon in Debian |
 | `RootlessPodman` | yes | none | clean Debian-MW distro with local pyinfra and daemonless rootless Podman |
-| `DeveloperTools` | yes | `LinuxAutomation`, `Packages`, `Go` | Go, CodeQL, Semgrep, native Windows Dagger on Podman, TTD, rsync, and PoolMon support |
+| `DeveloperTools` | yes | `LinuxAutomation`, `Packages`, `Go` | Go, CodeQL, Semgrep, native Windows Dagger on Docker Desktop, TTD, rsync, and PoolMon support |
 | `AiTools` | **no** | `Packages` | native Windows OpenCode Desktop/CLI, Claude Code, Antigravity, Cursor, Grok Build, Cline, and Copilot CLI through reviewed channels |
 | `DeveloperEditor` | yes | `PowerShell7`, `TerminalFonts` | stable VS Code, pinned Berg source, Cline/Jupyter/Python/Copilot extensions, and selected font |
 | `OpenCodeExtensions` | yes | none | pinned Cream Blue themes with Cobalt selected and verified OpenUltraCode 0.1.3 assets |

@@ -358,6 +358,9 @@
                 'cleanup-windows -Json'
                 'cleanup-traces'
                 'cleanup-traces -Json'
+                'cleanup-dev'
+                'cleanup-dev -Measure -Json'
+                'cleanup-dev -Target Dagger -Json'
                 'workstation-config'
                 '.\Apply-Workstation.ps1 -Mode Test -Module Packages -Plan'
                 'pnpm --version'
@@ -373,13 +376,13 @@
                 'pwsh -NoProfile -File .\scripts\Set-ProcessLassoState.ps1 -Mode Test -Json'
                 '.\Apply-Workstation.ps1 -Mode Ensure -Module ProcessLasso -Plan'
             )
-            StateCommands = @('sudo pwsh -NoProfile -File .\scripts\Set-DriveRootWriteAccess.ps1 -Mode Ensure -BackupPath <backup.json>', 'pwsh -NoProfile -File .\scripts\Set-DeveloperStorage.ps1 -Mode Ensure -Root D:\BuildArtifacts -MigrateCaches', 'compact-wsl <distribution>', 'update -Run', 'update -Target <name> -Run', 'update -Target ArtCraft -Run', 'sudo pwsh -NoProfile -File .\scripts\Update-ArtCraft.ps1 -Run', 'cleanup-windows -Run -ConfirmRestorePoints', 'cleanup-traces -Run -ConfirmCleanup', '.\Apply-Workstation.ps1 -Mode Ensure -Module Packages', '.\Apply-Workstation.ps1 -Mode Ensure -Module Mpv', '.\Apply-Workstation.ps1 -Mode Ensure -Module AudioSwitcher', '.\Apply-Workstation.ps1 -Mode Ensure -Module ProcessLasso')
+            StateCommands = @('sudo pwsh -NoProfile -File .\scripts\Set-DriveRootWriteAccess.ps1 -Mode Ensure -BackupPath <backup.json>', 'pwsh -NoProfile -File .\scripts\Set-DeveloperStorage.ps1 -Mode Ensure -Root D:\BuildArtifacts -MigrateCaches', 'compact-wsl <distribution>', 'update -Run', 'update -Target <name> -Run', 'update -Target ArtCraft -Run', 'sudo pwsh -NoProfile -File .\scripts\Update-ArtCraft.ps1 -Run', 'cleanup-windows -Run -ConfirmRestorePoints', 'cleanup-traces -Run -ConfirmCleanup', 'cleanup-dev -Target Uv,Pnpm,Dagger -Run', 'cleanup-dev -Target Npm -Purge -Run', 'cleanup-dev -Target Uv,Pnpm -Force -Run', 'cleanup-dev -Target Npx -Purge -Force -Run', '.\Apply-Workstation.ps1 -Mode Ensure -Module Packages', '.\Apply-Workstation.ps1 -Mode Ensure -Module Mpv', '.\Apply-Workstation.ps1 -Mode Ensure -Module AudioSwitcher', '.\Apply-Workstation.ps1 -Mode Ensure -Module ProcessLasso')
             CaptureCommand = 'tricky add {case} <module-plan.json>'
         }
         @{
             Id = 'linux-developer-packages'
             Title = 'Trusted Debian and NixOS WSL developer environments'
-            Triggers = @('podman desktop', 'docker compose', 'homebrew', 'brew', 'dagger', 'docker mtu', 'container nuget stall', 'release pipeline', 'developer package', 'nixos', 'nix', 'helm', 'kubectl', 'pulumi', 'shared ssh config', 'wsl ssh')
+            Triggers = @('docker desktop', 'docker compose', 'homebrew', 'brew', 'dagger', 'docker mtu', 'container nuget stall', 'release pipeline', 'developer package', 'nixos', 'nix', 'helm', 'kubectl', 'pulumi', 'shared ssh config', 'wsl ssh')
             EvidenceKinds = @('Snapshot')
             InspectCommands = @(
                 'pwsh -NoProfile -File .\scripts\Set-LinuxHomebrewState.ps1 -Mode Test'
@@ -387,7 +390,9 @@
                 'pwsh -NoProfile -File .\scripts\Set-DeveloperDockerState.ps1 -Mode Test'
                 'pwsh -NoProfile -File scripts/Set-WindowsDaggerState.ps1 -Mode Test'
                 'pwsh -NoProfile -File scripts/Invoke-Dagger.ps1 core version'
-                'podman machine list'
+                'pwsh -NoProfile -File scripts/Set-DockerDesktopState.ps1 -Mode Test'
+                'pwsh -NoProfile -File scripts/Set-DockerDesktopState.ps1 -Mode Test -Json'
+                'docker version'
                 'pwsh -NoProfile -File .\scripts\Set-DeveloperDockerState.ps1 -Mode Test -Json'
                 'pwsh -NoProfile -File .\scripts\Set-RootlessPodmanState.ps1 -Mode Test'
                 'pwsh -NoProfile -File .\scripts\Set-DeveloperToolsState.ps1 -Mode Test'
@@ -404,6 +409,8 @@
             StateCommands = @(
                 'pwsh -NoProfile -File .\scripts\Set-DeveloperDockerState.ps1 -Mode Ensure'
                 'pwsh -NoProfile -File scripts/Set-WindowsDaggerState.ps1 -Mode Ensure'
+                'pwsh -NoProfile -File scripts/Set-DockerDesktopState.ps1 -Mode Ensure'
+                'pwsh -NoProfile -File scripts/Set-DockerDesktopState.ps1 -Mode Ensure -RemoveRetiredDistributions'
                 '.\Apply-Workstation.ps1 -Mode Ensure -Module NixOsWsl'
                 '.\Apply-Workstation.ps1 -Mode Ensure -Module SharedSshConfig'
             )

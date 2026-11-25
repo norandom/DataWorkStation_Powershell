@@ -24,6 +24,12 @@ $state = Get-Content (Join-Path $repositoryRoot 'scripts\Set-DeveloperDockerStat
 Assert-True ($state -match '--user root -- env') 'privileged pyinfra state runs as WSL root without changing user sudo policy'
 $aliases = Get-Content (Join-Path $repositoryRoot 'profile\Aliases.ps1') -Raw
 Assert-True ($aliases -match 'function global:wsl-dev') 'the developer WSL boundary has an explicit human command'
-Assert-True ($aliases -match '& podman.exe @args') 'the ordinary Docker command routes to Windows Podman'
+Assert-True ($aliases -notmatch 'function global:docker(-compose)? \{' -and $aliases -notmatch '(?i)podman\.exe|Invoke-Podman') 'the ordinary Docker command resolves to the Docker Desktop CLI, not a Podman wrapper'
+$tools = Import-PowerShellDataFile (Join-Path $repositoryRoot 'config/developer-tools.psd1')
+Assert-True ($tools.DockerDesktop.WslDistroDir -match '^[A-Z]:\\.+' -and $tools.DockerDesktop.RetiredWslDistributions -contains 'podman-machine-default') 'Docker Desktop WSL disk is pinned below a drive root and Podman machine is retired'
+$dagger = Get-Content (Join-Path $repositoryRoot 'scripts\Invoke-Dagger.ps1') -Raw
+Assert-True ($dagger -match 'docker-image://' -and $dagger -notmatch '(?i)podman') 'Windows Dagger runs its pinned engine on Docker Desktop'
+$winget = Get-Content (Join-Path $repositoryRoot '.config\configuration.winget') -Raw
+Assert-True ($winget -match 'Docker\.DockerDesktop' -and $winget -notmatch 'RedHat\.Podman') 'Windows packages declare Docker Desktop instead of Podman'
 Assert-True ($aliases -notmatch 'function global:docker \{[^}]*wsl-mw') 'the ordinary Docker command never routes through the malware WSL boundary'
 Write-Host "Developer Docker state tests passed ($script:assertions assertions)."

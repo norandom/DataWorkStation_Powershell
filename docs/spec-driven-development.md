@@ -1,16 +1,22 @@
 # Spec-driven development
 
 The `SpecDrivenDevelopment` module installs
-[`spec-kit-ears-tdd`](https://github.com/norandom/spec-kit-ears-tdd) `v0.1.0` from its immutable
-GitHub release wheel. The resource verifies SHA-256 before installing the tool in an isolated `uv
-tool` environment. The wheel pins the published `specify-cli==0.16.3` release; neither dependency
-is installed from a Git branch or checkout.
+[`spec-kit-ears-tdd`](https://github.com/norandom/spec-kit-ears-tdd) `v1.0.0`, a standalone
+`ears-sdd.exe` from its immutable GitHub release archive. The resource verifies the archive's
+SHA-256 and the extracted binary's SHA-256, keeps the release in
+`%LOCALAPPDATA%\Programs\ears-sdd\<version>`, and places a verified copy at
+`%USERPROFILE%\.local\bin\ears-sdd.exe`. Validation has no Python or Spec Kit runtime dependency.
+
+`ears-sdd init` registers the policy through Spec Kit's own `specify` CLI, so the module also
+installs the published `specify-cli==0.16.3` wheel, hash-verified, as its own `uv tool`. Neither
+tool is installed from a Git branch or checkout. `Ensure` explicitly retires the pre-1.0
+`spec-kit-ears-tdd` Python-wheel `uv tool`, whose launcher used the same command path.
 
 No elevation or UAC is required.
 
-The state resource and generated `ears-sdd.ps1` launcher are compatible with both PowerShell 7
-and inbox Windows PowerShell 5.1. Spec Kit's selected project-script variant is Python, independent
-of the calling PowerShell runtime; the generated project also carries PowerShell helper scripts.
+The state resource is compatible with both PowerShell 7 and inbox Windows PowerShell 5.1. Projects
+adopted with pre-1.0 releases may still carry an `ears-sdd.ps1` launcher; it prefers the installed
+`ears-sdd` command. Releases from 1.0.0 on no longer copy launchers into a project.
 
 ## Test and install the tool
 
@@ -41,6 +47,7 @@ resulting diff:
 ```powershell
 ears-sdd init --project . --integration codex
 git diff -- .agents .specify ears-sdd ears-sdd.ps1
+ears-sdd doctor
 ```
 
 The source remains in its standalone repository. A consuming project receives only the installed
@@ -50,18 +57,16 @@ Edit `.specify/ears-sdd.toml` for the project's production roots, test roots, an
 Then use the human validator:
 
 ```powershell
-.\ears-sdd.ps1 validate --phase spec
-.\ears-sdd.ps1 validate --phase plan
-.\ears-sdd.ps1 validate --phase tasks
-.\ears-sdd.ps1 validate --phase final
-.\ears-sdd.ps1 status --phase final
+ears-sdd validate --phase spec --all
+ears-sdd validate --phase plan --all
+ears-sdd validate --phase tasks --all
+ears-sdd validate --phase final --all
+ears-sdd status --phase final --all
 ```
 
-The same launcher works from inbox Windows PowerShell:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ears-sdd.ps1 status --phase final
-```
+Pass `--all`: Spec Kit gitignores the active-feature pointer, so a run without it may evaluate a
+single feature locally (1.0.0 reports this as a `SPEC_SCOPE` warning) while CI evaluates them all.
+The same command works from inbox Windows PowerShell.
 
 For agent consumption, add `--json`. The installed Codex command is
 `$speckit-ears-validate-validate`, and the gated workflow is `ears-sdd`.

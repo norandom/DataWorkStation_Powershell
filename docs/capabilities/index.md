@@ -57,7 +57,7 @@ Follow the concrete operator evidence and safety boundaries in [sample outputs](
 | `go-development` | Inspect Go, its workspace, and toolchain selection | `go version` |
 | `package-supply-chain` | Inspect Safe-Chain protection for pnpm and other supported npm/Python package managers on Windows and trusted Debian | `pwsh -NoProfile -File .\scripts\Set-SafeChainState.ps1 -Mode Test`, `Get-Command pnpm,pnpx -CommandType Function | Format-List Name,Definition`, `pnpm safe-chain-verify`, or `pnpx safe-chain-verify` |
 | `native-development` | Inspect MSVC, CMake, Rust, Java, and explicitly activate MSVC | `msvc-activate; Get-Command cl.exe,link.exe,msbuild.exe` |
-| `spec-driven-development` | Check EARS requirements, tasks, tests, and final traceability | `ears-sdd status --phase final` |
+| `spec-driven-development` | Check EARS requirements, tasks, tests, and final traceability | `ears-sdd status --phase final --all` |
 | `terminal-fonts` | Inspect the selected terminal font and pinned Fira Code fallback | `pwsh -NoProfile -File .\scripts\Set-TerminalFontState.ps1 -Mode Test` |
 | `native-text-tools` | Inspect native `awk` and `sed` for PowerShell | `pwsh -NoProfile -File .\scripts\Set-NativeTextToolsState.ps1 -Mode Test` |
 | `contour-terminal` | Inspect the official MSI, BlueTerm configuration, and graphics gate | `pwsh -NoProfile -File .\scripts\Set-ContourTerminalState.ps1 -Mode Test` |

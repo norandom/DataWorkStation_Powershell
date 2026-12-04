@@ -118,7 +118,7 @@ The routing DSL is `config/workstation-modules.psd1`.
 | `DeveloperEditor` | yes | `PowerShell7`, `TerminalFonts` | stable VS Code, pinned Berg source, Cline/Jupyter/Python/Copilot extensions, and selected font |
 | `OpenCodeExtensions` | yes | none | pinned Cream Blue themes with Cobalt selected and verified OpenUltraCode 0.1.3 assets |
 | `SpecDrivenDevelopment` | yes | `Packages` | release-pinned Spec Kit EARS/TDD tool and validator |
-| `MalwareHashes` | yes | none | hash-pinned v2.5.0 Windows executable from the project's GitHub release |
+| `MalwareHashes` | yes | none | hash-pinned v2.6.0 Windows executable from the project's GitHub release |
 | `QuantResearchEnvironment` | **no** | `Packages`, `PowerShellProfile` | Positron, Quarto/Pandoc/private TinyTeX, independently locked uv/OpenBB projects, notebooks, and PyXLL Excel integration |
 | `SleuthKitCli` | **no** | `PowerShell7` | matching official native Windows TSK command suite on the user PATH |
 | `Autopsy` | **no** | `Sudo`, `PowerShell7`, `PowerShellProfile`, `SleuthKitCli` | signed Windows GUI MSI, private CLI bindings, case root, and Defender exclusions |

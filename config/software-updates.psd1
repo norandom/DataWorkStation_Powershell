@@ -72,9 +72,12 @@
             Review = 'host-and-container-artifacts'
         }
         @{
+            # Held at 12.1.2: Ghidra 12.2 requires JDK 25, but the host (Microsoft.OpenJDK.21) and the
+            # container (openjdk-21, Gradle 8.14.3, BinExport's Java 21 toolchain) are on JDK 21.
             Name = 'Ghidra'; Provider = 'GitHubRelease'; Repository = 'NationalSecurityAgency/ghidra'
             TagTemplate = 'Ghidra_{version}_build'
-            TagPattern = '^Ghidra_(?<version>\d+\.\d+\.\d+)_build$'
+            # Ghidra tags omit a zero patch component (Ghidra_12.2_build).
+            TagPattern = '^Ghidra_(?<version>\d+\.\d+(?:\.\d+)?)_build$'
             AssetNameRegexTemplates = @('^ghidra_{version}_PUBLIC_\d{8}\.zip$')
             Locations = @(
                 @{ ConfigPath = 'config\malware-analysis-tools.psd1'; CollectionPath = 'Archives'; MatchProperty = 'Name'; MatchValue = 'Ghidra'; VersionPath = 'Version'; IntegrityPath = 'Sha256' }
@@ -118,7 +121,8 @@
             Locations = @(
                 @{ ConfigPath = 'config\spec-driven-development.psd1'; VersionPath = 'Version'; IntegrityPath = 'Sha256' }
             )
-            Review = 'packaging-migration-required'
+            # A new release needs the archive digest and the extracted ears-sdd.exe digest refreshed together.
+            Review = 'archive-and-executable-locks'
         }
         @{
             Name = 'Fira Code'; Provider = 'GitHubRelease'; Repository = 'tonsky/FiraCode'

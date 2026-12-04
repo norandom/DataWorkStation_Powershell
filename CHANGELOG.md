@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Update pins: CodeQL 2.27.6, Dagger 0.21.12 (CLI and engine), `malware_hashes` 2.6.0, Quarto 1.11.9, OpenCode 2.4.4 (Desktop, Windows CLI, NixOS-AI), and capa 10.0.0 (Windows archive and container image).
+- Migrate Spec Kit EARS/TDD to the 1.0.0 standalone `ears-sdd` binary; Ensure retires the 0.1.0 uv-tool wheel and installs the hash-pinned `specify-cli` separately.
+- Hold Ghidra at 12.1.2: 12.2 requires JDK 25 and BinExport cannot build for it yet. The pinned-release check now accepts two-part Ghidra tags.
+
 - Replace the Windows Podman machine with Docker Desktop: declare `Docker.DockerDesktop`, pin its WSL disk to `D:\Docker`, and run the pinned Dagger engine as a Docker container.
 - Add `scripts/Set-DockerDesktopState.ps1` to verify the disk location, retire managed Podman launchers and contexts, and explicitly unregister the old `podman-machine-default` distro.
 - Remove the Windows Podman launchers and profile `docker` wrappers; `Debian-MW` keeps its rootless Podman.

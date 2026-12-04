@@ -1,9 +1,9 @@
 @{
     SchemaVersion = 1
     Package = @{
-        Version = '1.10.18'
+        Version = '1.11.9'
         Repository = 'quarto-dev/quarto-cli'
-        Sha256 = '4e824652ff0da3f646868277582ed59c0872d1456e35350b7d7cdc4243ee18c2'
+        Sha256 = 'eda220a2f39c392f622049de013ddf7b4dfdf019ba877f251be14ce43e5734d1'
         InstallRoot = '%LOCALAPPDATA%\Programs\Quarto'
         Command = 'bin\quarto.cmd'
     }

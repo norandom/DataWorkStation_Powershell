@@ -3,10 +3,10 @@
 let
   opencode = pkgs.stdenvNoCC.mkDerivation {
     pname = "opencode";
-    version = "2.2.5";
+    version = "2.4.4";
     src = pkgs.fetchurl {
-      url = "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.2.5.tgz";
-      hash = "sha256-kmkO7gemgNPLdgygK6Q4eN6eqxtOXV366HlVGMU2KPQ=";
+      url = "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.4.4.tgz";
+      hash = "sha256-GZ9/7fXYZ4TSFDodIxWjjdHx+YQxrKwsr5bgE5H+0lE=";
     };
     dontUnpack = true;
     nativeBuildInputs = [ pkgs.gnutar pkgs.gzip ];

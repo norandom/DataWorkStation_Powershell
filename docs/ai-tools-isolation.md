@@ -43,9 +43,9 @@ TUI after reconciliation so it loads the selected theme and plugin.
 
 | Product | Location | Declared channel |
 |---|---|---|
-| OpenCode Desktop | Windows | signed official OpenCode 2.2.5 payload from `opencode.ai/files/bin`, with pinned SHA-256, extracted to the standard per-user Programs path |
-| OpenCode CLI | Windows | official global npm package `@opencode/cli@2.2.5` |
-| OpenCode CLI (sandboxed) | `NixOS-AI` | pinned 2.2.5 Nix derivation from the official `@opencode/cli-linux-x64` npm archive in the complete verified Nix store |
+| OpenCode Desktop | Windows | signed official OpenCode 2.4.4 payload from `opencode.ai/files/bin`, with pinned SHA-256, extracted to the standard per-user Programs path |
+| OpenCode CLI | Windows | official global npm package `@opencode/cli@2.4.4` |
+| OpenCode CLI (sandboxed) | `NixOS-AI` | pinned 2.4.4 Nix derivation from the official `@opencode/cli-linux-x64` npm archive in the complete verified Nix store |
 | Claude Code | Windows | `irm https://claude.ai/install.ps1 \| iex` |
 | Antigravity CLI (`agy`) | Windows | `irm https://antigravity.google/cli/install.ps1 \| iex` |
 | Cursor CLI (`cursor-cli`) | Windows | `irm 'https://cursor.com/install?win32=true' \| iex`; vendor `agent` aliases are removed |

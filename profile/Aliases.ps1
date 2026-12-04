@@ -596,8 +596,9 @@ function global:tailunshare {
 }
 
 # Keep Debian, NixOS, and malware WSL distributions explicit at the command boundary.
-# Developer Docker remains the current compatibility path. Debian-MW uses local,
-# daemonless Podman only through the high-level analysis commands.
+# Windows `docker` is Docker Desktop; Debian's legacy Docker daemon is reached with
+# `wsl-dev docker`. Debian-MW uses local, daemonless Podman only through the
+# high-level analysis commands.
 function global:Invoke-ConfiguredWsl {
     [CmdletBinding()]
     param(

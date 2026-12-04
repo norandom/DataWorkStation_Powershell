@@ -532,8 +532,9 @@
                 'pwsh -NoProfile -File .\scripts\Test-SpecFeatureGovernance.ps1'
                 'pwsh -NoProfile -File .\scripts\Test-SpecFeatureGovernance.ps1 -Json'
                 '.\Apply-Workstation.ps1 -Mode Test -Module SpecDrivenDevelopment -Plan'
-                'ears-sdd status --phase final'
-                'ears-sdd status --phase final --json'
+                'ears-sdd status --phase final --all'
+                'ears-sdd doctor'
+                'ears-sdd status --phase final --all --json'
             )
             CaptureCommand = 'tricky add {case} <ears-sdd-status.json>'
         }

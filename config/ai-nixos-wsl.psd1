@@ -13,9 +13,9 @@
     RequiredCommands = @('opencode', 'nono', 'ai-workstation-self-check')
     SourceFiles = @('flake.nix', 'flake.lock', 'configuration.nix', 'self-check.nix', 'opencode-profile.json')
     OpenCode = @{
-        Version = '2.2.5'
-        Uri = 'https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.2.5.tgz'
-        Sha256 = '92690eee07a680d3cb760ca02ba43878de9eab1b4e5d5dfae8795518c53628f4'
+        Version = '2.4.4'
+        Uri = 'https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-2.4.4.tgz'
+        Sha256 = '199f7fedf5d86784d2143a1d2315a38dd1f1f98431acac2caf96e01391fed251'
         InstallPath = '/run/current-system/sw/bin/opencode'
     }
     Nono = @{

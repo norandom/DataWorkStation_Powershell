@@ -386,11 +386,11 @@ function Test-QuartoDeclaration {
     Assert-True (Test-Path -LiteralPath $path -PathType Leaf) 'Quarto has a focused public declaration'
     $config = Import-PowerShellDataFile -LiteralPath $path
     Assert-Equal 1 $config.SchemaVersion 'Quarto configuration schema is version 1'
-    Assert-Equal '1.10.18' $config.Package.Version 'reviewed stable Quarto release is exact'
+    Assert-Equal '1.11.9' $config.Package.Version 'reviewed stable Quarto release is exact'
     Assert-Equal 'quarto-dev/quarto-cli' $config.Package.Repository 'Quarto source repository is official'
     . (Join-Path $repositoryRoot 'scripts\SoftwareRelease.Core.ps1')
     $release = Resolve-PinnedSoftwareReleaseAsset -Name 'Quarto' -Version $config.Package.Version
-    Assert-True ($release.Uri -match '^https://github\.com/quarto-dev/quarto-cli/releases/download/v1\.10\.18/quarto-1\.10\.18-win\.zip$') 'Quarto derives the official Windows release archive from its version declaration'
+    Assert-True ($release.Uri -match '^https://github\.com/quarto-dev/quarto-cli/releases/download/v1\.11\.9/quarto-1\.11\.9-win\.zip$') 'Quarto derives the official Windows release archive from its version declaration'
     Assert-True ($config.Package.Sha256 -match '^[0-9a-f]{64}$') 'Quarto archive has a complete pinned SHA-256'
     Assert-Equal '%APPDATA%\TinyTeX' $config.TinyTeX.InstallRoot 'TinyTeX uses Quarto user-private location'
     Assert-True (-not [bool] $config.TinyTeX.UpdatePath) 'TinyTeX is excluded from the ordinary PATH'

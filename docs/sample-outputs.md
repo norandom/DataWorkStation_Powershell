@@ -289,8 +289,10 @@ PS> pwsh -NoProfile -File .\scripts\Set-SpecDrivenDevelopmentState.ps1 -Mode Tes
 
 Resource                    State       Detail
 --------                    -----       ------
-SpecKitEarsTddPackage       compliant   release v0.1.0; specify-cli==0.16.3
-EarsSddCommand              compliant   ...\uv\tools\spec-kit-ears-tdd\Scripts\ears-sdd.exe
+SpecKitEarsTddPackage       compliant   release v1.0.0; ...\Programs\ears-sdd\1.0.0\ears-sdd.exe
+SpecifyCliDependency        compliant   0.16.3 installed; 0.16.3 required
+EarsSddCommand              compliant   ...\.local\bin\ears-sdd.exe
+LegacyWheelRetired          compliant   uv tool spec-kit-ears-tdd (pre-1.0 Python wheel)
 ```
 
 The same resource test returns the same state under inbox Windows PowerShell 5.1.

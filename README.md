@@ -132,7 +132,7 @@ btop settings, and firewall policy. The repository does not use the old DSC MOF/
 | `config/autopsy.psd1` | Official Autopsy GUI release, embedded-component inventory, private CLI bindings, case root, and Defender boundary. |
 | `config/sleuthkit.psd1` | Matching official native Windows Sleuth Kit CLI release and command inventory. |
 | `config/forensic-builds/` | Pinned native forensic source, signature, key, compiler, and build-recipe identities. |
-| `config/spec-driven-development.psd1` | Pinned Spec Kit EARS/TDD release wheel, hash, and upstream CLI version. |
+| `config/spec-driven-development.psd1` | Pinned standalone `ears-sdd` release archive and binary hashes, plus the hash-pinned upstream `specify-cli` wheel. |
 | `config/pester.psd1` | Pinned Pester release, shared module path, test discovery, output bounds, and parallel throttle. |
 | `config/native-text-tools.psd1` | Declares the native BusyBox applet host and the two exposed PowerShell commands. |
 | `config/caffeine.psd1` | Declares the real Caffeine package and installed executable names. |

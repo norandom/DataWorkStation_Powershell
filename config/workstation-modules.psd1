@@ -374,7 +374,7 @@
             SupportedModes = @('Test', 'Ensure', 'Reinitialize')
             Privileged = $false
             Destructive = $false
-            Description = 'Release-pinned Spec Kit EARS/TDD policy tool installed through uv.'
+            Description = 'Release-pinned Spec Kit EARS/TDD policy binary with the hash-pinned specify CLI.'
         }
         @{
             Name = 'AiTools'

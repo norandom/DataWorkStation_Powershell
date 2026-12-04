@@ -9,6 +9,9 @@
 # traceability.toml outright, and 0.2.0 additionally decomposed constraint models in a way that hid
 # conflicts between requirements guarding on different conditions. Every conflict this repository's
 # model currently records is of exactly that shape, so 0.2.0 reports zero of them.
+#
+# 1.0.0 matches the workstation pin in config/spec-driven-development.psd1 and passes the same
+# `--phase final --all` gate on this tree; keep the two pins moving together.
 
 name: EARS/TDD gate
 
@@ -34,11 +37,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Install ears-sdd 0.3.0
+      - name: Install ears-sdd 1.0.0
         run: |
           set -euo pipefail
           curl --proto '=https' --tlsv1.2 -LsSf \
-            "https://github.com/norandom/spec-kit-ears-tdd/releases/download/v0.3.0/ears-sdd-installer.sh" | sh
+            "https://github.com/norandom/spec-kit-ears-tdd/releases/download/v1.0.0/ears-sdd-installer.sh" | sh
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       # `--all` is the load-bearing flag. Without it the run evaluates a single feature and reports a

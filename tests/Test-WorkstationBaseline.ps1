@@ -704,12 +704,18 @@ function Test-SpecDrivenDevelopment {
     $source = Get-Content -LiteralPath (Join-Path $repositoryRoot 'scripts\Set-SpecDrivenDevelopmentState.ps1') -Raw
     Assert-True ($configuration.Version -match '^\d+\.\d+\.\d+$') 'the EARS/TDD bundle declares a release version'
     Assert-True ($configuration.ReleaseTag -eq "v$($configuration.Version)") 'the EARS/TDD release tag matches its version'
-    Assert-True ($configuration.Url -match '/releases/download/' + [regex]::Escape($configuration.ReleaseTag) + '/.+-' + [regex]::Escape($configuration.Version) + '-.+\.whl$') 'the EARS/TDD bundle uses its published release wheel rather than Git state'
-    Assert-True ($configuration.Sha256 -match '^[a-f0-9]{64}$') 'the EARS/TDD release wheel has a pinned SHA-256'
+    Assert-True ($configuration.Url -match '/releases/download/' + [regex]::Escape($configuration.ReleaseTag) + '/ears-sdd-x86_64-pc-windows-msvc\.zip$') 'the EARS/TDD tool uses its published Windows release archive rather than Git state'
+    Assert-True ($configuration.Sha256 -match '^[a-f0-9]{64}$' -and $configuration.ExecutableSha256 -match '^[a-f0-9]{64}$') 'the EARS/TDD release archive and its extracted binary have pinned SHA-256 values'
+    Assert-True ($configuration.InstallRoot -match '^%LOCALAPPDATA%\\Programs\\' -and $configuration.CommandDirectory -eq '%USERPROFILE%\.local\bin') 'the EARS/TDD binary installs per-user and keeps its existing command path'
     Assert-True ($configuration.SpecifyCliVersion -match '^\d+\.\d+\.\d+$') 'the published Specify CLI dependency is versioned'
-    Assert-True ($source.IndexOf('Get-FileHash -LiteralPath $wheel -Algorithm SHA256', [StringComparison]::Ordinal) -lt $source.IndexOf('& $uv tool install --force $wheel', [StringComparison]::Ordinal)) 'the release wheel is hash-verified before uv installs it'
+    Assert-True ($configuration.SpecifyCliUrl -match ('/specify_cli-' + [regex]::Escape($configuration.SpecifyCliVersion) + '-py3-none-any\.whl$') -and $configuration.SpecifyCliSha256 -match '^[a-f0-9]{64}$') 'the Specify CLI wheel is version- and hash-pinned'
+    Assert-True ($source.IndexOf("Save-VerifiedDownload -Url `$configuration.Url", [StringComparison]::Ordinal) -lt $source.IndexOf('Expand-Archive', [StringComparison]::Ordinal)) 'the release archive is hash-verified before extraction'
+    Assert-True ($source.IndexOf('$extractedHash -ne $expectedHash', [StringComparison]::Ordinal) -lt $source.IndexOf('Copy-Item -LiteralPath $extracted', [StringComparison]::Ordinal)) 'the extracted binary is hash-verified before installation'
+    Assert-True ($source.IndexOf("Save-VerifiedDownload -Url `$configuration.SpecifyCliUrl", [StringComparison]::Ordinal) -lt $source.IndexOf('& $uv tool install --force $specifyWheel', [StringComparison]::Ordinal)) 'the Specify CLI wheel is hash-verified before uv installs it'
+    Assert-True ($source.IndexOf("if (`$Mode -eq 'Test')", [StringComparison]::Ordinal) -lt $source.IndexOf('& $uv tool uninstall', [StringComparison]::Ordinal)) 'the pre-1.0 wheel tool is retired only outside read-only Test mode'
+    Assert-True ($source -match 'Refusing to replace an unrecognized') 'Ensure never overwrites an unrecognized ears-sdd command'
     Assert-True ($source -match 'function Get-SpecifyCliVersion' -and $source -match "metadata\.version\('specify-cli'\)") 'resource state inspects the installed Specify CLI dependency directly'
-    Assert-True ($source -match "Resource = 'SpecifyCliDependency'") 'resource output reports the upstream Specify CLI dependency separately'
+    Assert-True ($source -match "Resource = 'SpecifyCliDependency'" -and $source -match "Resource = 'LegacyWheelRetired'") 'resource output reports the Specify CLI dependency and legacy wheel retirement separately'
 
     $runtimes = @(
         (Get-Command pwsh.exe -ErrorAction Stop).Source,
@@ -725,6 +731,7 @@ function Test-SpecDrivenDevelopment {
         Assert-True ($text -match 'SpecKitEarsTddPackage\s+compliant') "'$runtime' reports the released EARS/TDD package compliant"
         Assert-True ($text -match 'SpecifyCliDependency\s+compliant') "'$runtime' reports its published Specify CLI dependency compliant"
         Assert-True ($text -match 'EarsSddCommand\s+compliant') "'$runtime' reports the EARS/TDD command compliant"
+        Assert-True ($text -match 'LegacyWheelRetired\s+compliant') "'$runtime' reports the pre-1.0 wheel tool retired"
     }
 }
 

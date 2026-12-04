@@ -537,9 +537,9 @@ These community tools are not installed automatically because they do not curren
 | `.\Apply-Workstation.ps1 -Mode Test -Module MODULE -Plan [-Json]` | Validate and display the resolved dependency order without invoking resources. |
 | `.\Apply-Workstation.ps1 -Mode Test -Module MODULE1,MODULE2` | Test several named modules in topological dependency order. |
 | `pwsh -NoProfile -File .\scripts\Set-SpecDrivenDevelopmentState.ps1 -Mode Test` | Test the pinned Spec Kit EARS/TDD tool without changing state. |
-| `.\Apply-Workstation.ps1 -Mode Ensure -Module SpecDrivenDevelopment` | Install the hash-verified release wheel after the managed `uv` dependency. |
+| `.\Apply-Workstation.ps1 -Mode Ensure -Module SpecDrivenDevelopment` | Install the hash-verified `ears-sdd` release binary and `specify-cli`, retiring the pre-1.0 wheel tool. |
 | `ears-sdd init --project . --integration codex` | Explicitly adopt the EARS/TDD Spec Kit components in the current project. |
-| `.\ears-sdd.ps1 validate --phase spec` | Validate human-readable EARS requirements; use `--json` for agents. |
+| `ears-sdd validate --phase spec --all` | Validate human-readable EARS requirements across all specifications; use `--json` for agents. |
 | `pwsh -NoProfile -File .\scripts\Set-ScoopState.ps1 -Mode Test` | Verify Scoop prerequisites and official Main/Extras bucket sources. |
 | `pwsh -NoProfile -File .\scripts\Set-ContourTerminalState.ps1 -Mode Test` | Verify the official Contour MSI, absence of the legacy Scoop package, native Desktop shortcut, managed BlueTerm config, and bounded graphics gate. |
 | `.\Apply-Workstation.ps1 -Mode Ensure -Module ContourTerminal` | Ensure Sudo, the hash-pinned machine-wide Contour MSI, and the translated theme in dependency order. |

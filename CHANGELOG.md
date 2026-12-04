@@ -6,6 +6,7 @@
 - Migrate Spec Kit EARS/TDD to the 1.0.0 standalone `ears-sdd` binary; Ensure retires the 0.1.0 uv-tool wheel and installs the hash-pinned `specify-cli` separately.
 - Pin PowerShell 7 to the current 7.7.0 release (7.6.8 failed Ensure as a downgrade).
 - Locate machine-scoped malware-analysis tools: copy Rizin's declared install tree and resolve OpenJDK from the registry PATH after an in-run upgrade.
+- Build the malware parser image without drive automount: stream exactly the fingerprinted build inputs into a private Debian-MW directory, and create the analysis user's runtime directory and working directory explicitly for systemd-less rootless Podman.
 - Hold Ghidra at 12.1.2: 12.2 requires JDK 25 and BinExport cannot build for it yet. The pinned-release check now accepts two-part Ghidra tags.
 
 - Replace the Windows Podman machine with Docker Desktop: declare `Docker.DockerDesktop`, pin its WSL disk to `D:\Docker`, and run the pinned Dagger engine as a Docker container.

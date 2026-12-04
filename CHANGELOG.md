@@ -5,6 +5,7 @@
 - Update pins: CodeQL 2.27.6, Dagger 0.21.12 (CLI and engine), `malware_hashes` 2.6.0, Quarto 1.11.9, OpenCode 2.4.4 (Desktop, Windows CLI, NixOS-AI), and capa 10.0.0 (Windows archive and container image).
 - Migrate Spec Kit EARS/TDD to the 1.0.0 standalone `ears-sdd` binary; Ensure retires the 0.1.0 uv-tool wheel and installs the hash-pinned `specify-cli` separately.
 - Pin PowerShell 7 to the current 7.7.0 release (7.6.8 failed Ensure as a downgrade).
+- Locate machine-scoped malware-analysis tools: copy Rizin's declared install tree and resolve OpenJDK from the registry PATH after an in-run upgrade.
 - Hold Ghidra at 12.1.2: 12.2 requires JDK 25 and BinExport cannot build for it yet. The pinned-release check now accepts two-part Ghidra tags.
 
 - Replace the Windows Podman machine with Docker Desktop: declare `Docker.DockerDesktop`, pin its WSL disk to `D:\Docker`, and run the pinned Dagger engine as a Docker container.

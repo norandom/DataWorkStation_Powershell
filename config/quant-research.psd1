@@ -26,15 +26,8 @@
         RepresentativeImports = @('quant_base', 'openbb', 'numpy', 'pandas')
     }
     OverlayRoot = 'projects'
-    RequiredOverlays = @(
-        @{
-            Name = 'thesis'
-            Path = 'projects\thesis'
-            BaseSource = '../../quant-base'
-            RepresentativeImports = @('quant_base', 'thesis', 'openbb')
-            NotebookPackages = @('jupyterlab', 'ipykernel')
-        }
-    )
+    # Overlays under OverlayRoot are discovered; declare one here only to pin its imports.
+    RequiredOverlays = @()
     OpenBB = @{
         EntryPointGroups = @(
             'openbb_core_extension'

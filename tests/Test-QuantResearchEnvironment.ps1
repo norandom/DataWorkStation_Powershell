@@ -108,8 +108,7 @@ function Test-LockReproducibility {
     Assert-True ($state -match "'lock',\s*'--check'|lock --check") 'status verifies manifest/lock consistency'
     Assert-True ($state -match "'sync',\s*'--locked'|sync --locked") 'reconciliation restores reviewed lock state'
     foreach ($path in @(
-        'C:\Users\mariu\Source\quant-research\quant-base\uv.lock',
-        'C:\Users\mariu\Source\quant-research\projects\thesis\uv.lock'
+        'C:\Users\mariu\Source\quant-research\quant-base\uv.lock'
     )) {
         if (Test-Path -LiteralPath (Split-Path -Parent $path)) {
             Assert-True (Test-Path -LiteralPath $path -PathType Leaf) "$path exists"
@@ -119,9 +118,9 @@ function Test-LockReproducibility {
 
 function Test-RelativeBaseRelationship {
     $config = Get-PublicConfig
-    $thesis = @($config.RequiredOverlays | Where-Object Name -eq 'thesis')
-    Assert-Equal 1 $thesis.Count 'thesis is a required overlay'
-    Assert-Equal '../../quant-base' $thesis[0].BaseSource 'thesis base source is relative'
+    foreach ($overlay in @($config.RequiredOverlays)) {
+        Assert-Equal '../../quant-base' $overlay.BaseSource "$($overlay.Name) base source is relative"
+    }
     $state = Get-Source 'scripts/Set-QuantResearchEnvironmentState.ps1'
     Assert-True ($state -match 'GetFullPath' -and $state -match 'StartsWith') 'resolved base source is constrained to the research root'
 }
@@ -189,10 +188,10 @@ function Test-ObservationalStatus {
     $environment = Get-FixtureEnvironment $fixture 'uv-status.log'
     $before = Get-TestTreeDigest $fixture.Root
     $command = Join-Path $repositoryRoot 'scripts\Set-QuantResearchEnvironmentState.ps1'
-    $result = Invoke-TestPowerShellScript -Path $command -ArgumentList @('-Mode', 'Test', '-Project', 'thesis', '-ConfigurationPath', $fixture.Config, '-Json') -Environment $environment
+    $result = Invoke-TestPowerShellScript -Path $command -ArgumentList @('-Mode', 'Test', '-Project', 'study', '-ConfigurationPath', $fixture.Config, '-Json') -Environment $environment
     Assert-Equal 0 $result.ExitCode "disposable observational status succeeds: $($result.Text)"
     $status = $result.Text | ConvertFrom-Json
-    Assert-Equal 'compliant' $status.state 'disposable thesis is compliant'
+    Assert-Equal 'compliant' $status.state 'disposable overlay is compliant'
     Assert-True (-not [bool] $status.mutationPerformed) 'status reports no mutation'
     Assert-Equal $before (Get-TestTreeDigest $fixture.Root) 'status leaves the complete research fixture unchanged'
 }
@@ -215,11 +214,11 @@ function Test-FailureAtomicity {
     $fixture = New-SectionFixture 'failure'
     $environment = Get-FixtureEnvironment $fixture 'uv-failure.log'
     $environment.QUANT_UV_FAIL_SYNC = '1'
-    $sentinel = Join-Path $fixture.Thesis '.venv\sentinel.txt'
+    $sentinel = Join-Path $fixture.Study '.venv\sentinel.txt'
     Write-TestUtf8File $sentinel 'last-working-environment'
     $digest = (Get-FileHash -LiteralPath $sentinel -Algorithm SHA256).Hash
     $command = Join-Path $repositoryRoot 'scripts\Set-QuantResearchEnvironmentState.ps1'
-    $result = Invoke-TestPowerShellScript -Path $command -ArgumentList @('-Mode', 'Reinitialize', '-Project', 'thesis', '-ConfigurationPath', $fixture.Config, '-Json') -Environment $environment
+    $result = Invoke-TestPowerShellScript -Path $command -ArgumentList @('-Mode', 'Reinitialize', '-Project', 'study', '-ConfigurationPath', $fixture.Config, '-Json') -Environment $environment
     Assert-True ($result.ExitCode -ne 0) 'failed locked sync returns nonzero'
     Assert-True (Test-Path -LiteralPath $sentinel -PathType Leaf) 'failed replacement restores the prior environment'
     Assert-Equal $digest (Get-FileHash -LiteralPath $sentinel -Algorithm SHA256).Hash 'restored environment identity is unchanged'
@@ -306,7 +305,7 @@ function Test-MovedRootRebuild {
 
     $fixture = New-SectionFixture 'moved'
     $oldRoot = [IO.Path]::GetFullPath($fixture.Root)
-    $oldEnvironment = [IO.Path]::GetFullPath((Join-Path $fixture.Thesis '.venv'))
+    $oldEnvironment = [IO.Path]::GetFullPath((Join-Path $fixture.Study '.venv'))
     Assert-True ($oldEnvironment.StartsWith($oldRoot, [StringComparison]::OrdinalIgnoreCase)) 'fixture environment is contained before removal'
     [IO.Directory]::Delete($oldEnvironment, $true)
     $movedRoot = Join-Path (Split-Path -Parent $oldRoot) 'moved-research'
@@ -317,8 +316,8 @@ function Test-MovedRootRebuild {
     $command = Join-Path $repositoryRoot 'scripts\Set-QuantResearchEnvironmentState.ps1'
     $result = Invoke-TestPowerShellScript -Path $command -ArgumentList @('-Mode', 'Reinitialize', '-Project', 'All', '-ConfigurationPath', $fixture.Config, '-Json') -Environment $environment
     Assert-Equal 0 $result.ExitCode "moved root rebuild succeeds: $($result.Text)"
-    Assert-True ((Test-Path -LiteralPath (Join-Path $movedRoot 'quant-base\.venv')) -and (Test-Path -LiteralPath (Join-Path $movedRoot 'projects\thesis\.venv'))) 'all generated environments are recreated'
-    Assert-True ((Get-Content -LiteralPath (Join-Path $movedRoot 'projects\thesis\pyproject.toml') -Raw) -match '\.\./\.\./quant-base') 'moved overlay keeps the relative base source'
+    Assert-True ((Test-Path -LiteralPath (Join-Path $movedRoot 'quant-base\.venv')) -and (Test-Path -LiteralPath (Join-Path $movedRoot 'projects\study\.venv'))) 'all generated environments are recreated'
+    Assert-True ((Get-Content -LiteralPath (Join-Path $movedRoot 'projects\study\pyproject.toml') -Raw) -match '\.\./\.\./quant-base') 'moved overlay keeps the relative base source'
 }
 
 function Test-FocusedBoundary {

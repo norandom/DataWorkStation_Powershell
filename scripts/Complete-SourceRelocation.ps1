@@ -85,7 +85,6 @@ $backupPath = Get-NormalizedPath $Backup
 $workingDirectory = Get-NormalizedPath (Get-Location).Path
 $excludedRelativePaths = @(
     'PowerShell\.venv'
-    'quant-research\projects\thesis\.venv'
     'quant-research\quant-base\.venv'
     'ragflow-claude-desktop-local-mcp\.venv'
     'spec-kit-ears-tdd\.venv'

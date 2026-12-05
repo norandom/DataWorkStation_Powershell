@@ -754,11 +754,10 @@ previews.
 ## Quantitative research environment
 
 ```text
-PS> quant-status -Project thesis
+PS> quant-status
 Quantitative research environment: compliant
 Root: C:\Users\mariu\Source\quant-research
 - base quant-base: compliant
-- overlay thesis: compliant
 ```
 
 Drift remains observational:

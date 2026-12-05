@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [string] $Project = 'thesis',
+    # 'Base' runs JupyterLab from quant-base; any other name selects an overlay.
+    [string] $Project = 'Base',
     [string] $ConfigurationPath = (Join-Path $PSScriptRoot '..\config\quant-research.psd1'),
     [Parameter(ValueFromRemainingArguments)]
     [string[]] $JupyterArguments = @()
@@ -38,7 +39,9 @@ function Get-GlobalKernelInventory {
 $configuration = Import-PowerShellDataFile -LiteralPath $ConfigurationPath
 $researchRoot = [IO.Path]::GetFullPath((Expand-NotebookPath ([string] $configuration.Root)))
 $definition = @($configuration.RequiredOverlays | Where-Object Name -eq $Project) | Select-Object -First 1
-$relative = if ($definition) { [string] $definition.Path } else { Join-Path $configuration.OverlayRoot $Project }
+$relative = if ($Project -eq 'Base') { [string] $configuration.Base.Path }
+    elseif ($definition) { [string] $definition.Path }
+    else { Join-Path $configuration.OverlayRoot $Project }
 $projectPath = [IO.Path]::GetFullPath((Join-Path $researchRoot $relative))
 $rootPrefix = $researchRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
 if (-not $projectPath.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) { throw "Project resolves outside the research root: $projectPath" }

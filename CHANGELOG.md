@@ -8,6 +8,7 @@
 - Locate machine-scoped malware-analysis tools: copy Rizin's declared install tree and resolve OpenJDK from the registry PATH after an in-run upgrade.
 - Build the malware parser image without drive automount: stream exactly the fingerprinted build inputs into a private Debian-MW directory, and create the analysis user's runtime directory and working directory explicitly for systemd-less rootless Podman.
 - Hold Ghidra at 12.1.2: 12.2 requires JDK 25 and BinExport cannot build for it yet. The pinned-release check now accepts two-part Ghidra tags.
+- Retire the `thesis` quant-research overlay: no overlay is required any more (overlays under `projects` are still discovered), and `quant-notebook` defaults to the quant-base environment.
 
 - Replace the Windows Podman machine with Docker Desktop: declare `Docker.DockerDesktop`, pin its WSL disk to `D:\Docker`, and run the pinned Dagger engine as a Docker container.
 - Add `scripts/Set-DockerDesktopState.ps1` to verify the disk location, retire managed Podman launchers and contexts, and explicitly unregister the old `podman-machine-default` distro.

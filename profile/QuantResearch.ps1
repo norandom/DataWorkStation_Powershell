@@ -27,7 +27,7 @@ function global:quant-rebuild {
 function global:quant-notebook {
     [CmdletBinding()]
     param(
-        [string] $Project = 'thesis',
+        [string] $Project = 'Base',
         [Parameter(ValueFromRemainingArguments = $true)][string[]] $JupyterArguments = @()
     )
 

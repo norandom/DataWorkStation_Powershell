@@ -91,7 +91,7 @@ Status is observational and returns nonzero for drift:
 
 ```powershell
 quant-status
-quant-status -Project thesis -Json
+quant-status -Project Base -Json
 pwsh -NoProfile -File .\scripts\Set-QuantResearchEnvironmentState.ps1 -Mode Test -Project All
 ```
 
@@ -102,8 +102,8 @@ reference metadata; status never invokes `openbb-build`.
 After reviewing drift, reconcile exactly from the existing lock:
 
 ```powershell
-quant-sync -Project thesis
-quant-rebuild -Project thesis
+quant-sync -Project <name>
+quant-rebuild -Project <name>
 ```
 
 `quant-sync` uses `uv sync --locked` and refreshes OpenBB assets only when stale. `quant-rebuild`
@@ -175,19 +175,20 @@ changing the base or another overlay.
 ## Start JupyterLab
 
 ```powershell
-quant-notebook -Project thesis
-quant-notebook -Project thesis -JupyterArguments '--no-browser'
+quant-notebook
+quant-notebook -Project <name> -JupyterArguments '--no-browser'
 ```
 
 The direct equivalent is:
 
 ```powershell
 pwsh -NoProfile -File .\scripts\Start-QuantResearchNotebook.ps1 `
-  -Project thesis -JupyterArguments '--no-browser'
+  -Project <name> -JupyterArguments '--no-browser'
 ```
 
-Jupyter runs through `uv run --locked --no-sync` in the selected overlay. The workflow snapshots
-the user and system kernel directories and never runs a kernelspec installation command.
+Jupyter runs through `uv run --locked --no-sync` in quant-base by default, or in the overlay
+named by `-Project`. The workflow snapshots the user and system kernel directories and never runs
+a kernelspec installation command.
 
 ## Credentials and research content
 

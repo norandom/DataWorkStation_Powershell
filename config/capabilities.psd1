@@ -647,7 +647,7 @@
         @{
             Id = 'quant-research-environment'
             Title = 'Positron, Quarto publishing, and independent uv/OpenBB quantitative research overlays'
-            Triggers = @('quant research', 'positron', 'quarto', 'pandoc', 'tinytex', 'scientific paper', 'docx', 'openbb', 'pyxll', 'excel plots', 'jupyter', 'notebook', 'uv overlay', 'thesis environment', 'source relocation plan')
+            Triggers = @('quant research', 'positron', 'quarto', 'pandoc', 'tinytex', 'scientific paper', 'docx', 'openbb', 'pyxll', 'excel plots', 'jupyter', 'notebook', 'uv overlay', 'source relocation plan')
             EvidenceKinds = @('Snapshot')
             InspectCommands = @(
                 'quant-status'
@@ -666,11 +666,12 @@
             StateCommands = @(
                 'pwsh -NoProfile -File .\scripts\Set-PositronState.ps1 -Mode Ensure -AcceptLicense'
                 'pwsh -NoProfile -File .\scripts\Set-QuartoState.ps1 -Mode Ensure'
-                'quant-sync -Project thesis'
+                'quant-sync -Project <name>'
                 'quant-sync -Project Base -ConfirmPyXllInstall'
-                'quant-rebuild -Project thesis'
+                'quant-rebuild -Project <name>'
                 'quant-overlay -Name <name> -Dependency <package> -Run'
-                'quant-notebook -Project thesis'
+                'quant-notebook'
+                'quant-notebook -Project <name>'
             )
             CaptureCommand = 'tricky add {case} <quant-research-status.json>'
         }

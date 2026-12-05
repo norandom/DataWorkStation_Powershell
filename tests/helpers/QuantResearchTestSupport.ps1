@@ -13,11 +13,11 @@ function New-QuantResearchFixture {
 
     $researchRoot = Join-Path $Root 'quant-research'
     $base = Join-Path $researchRoot 'quant-base'
-    $thesis = Join-Path $researchRoot 'projects\thesis'
+    $study = Join-Path $researchRoot 'projects\study'
     [IO.Directory]::CreateDirectory((Join-Path $base 'src\quant_base')) | Out-Null
-    [IO.Directory]::CreateDirectory((Join-Path $thesis 'src\thesis')) | Out-Null
-    [IO.Directory]::CreateDirectory((Join-Path $thesis 'notebooks')) | Out-Null
-    [IO.Directory]::CreateDirectory((Join-Path $thesis '.venv\Lib\site-packages\openbb\assets')) | Out-Null
+    [IO.Directory]::CreateDirectory((Join-Path $study 'src\study')) | Out-Null
+    [IO.Directory]::CreateDirectory((Join-Path $study 'notebooks')) | Out-Null
+    [IO.Directory]::CreateDirectory((Join-Path $study '.venv\Lib\site-packages\openbb\assets')) | Out-Null
 
     Write-TestUtf8File (Join-Path $base 'pyproject.toml') @'
 [project]
@@ -32,9 +32,9 @@ build-backend = "uv_build"
 '@
     Write-TestUtf8File (Join-Path $base 'uv.lock') 'version = 1'
     Write-TestUtf8File (Join-Path $base 'src\quant_base\__init__.py') '__version__ = "0.1.0"'
-    Write-TestUtf8File (Join-Path $thesis 'pyproject.toml') @'
+    Write-TestUtf8File (Join-Path $study 'pyproject.toml') @'
 [project]
-name = "thesis"
+name = "study"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = ["quant-base"]
@@ -45,12 +45,12 @@ quant-base = { path = "../../quant-base", editable = true }
 [dependency-groups]
 dev = ["jupyterlab>=4", "ipykernel>=6"]
 '@
-    Write-TestUtf8File (Join-Path $thesis 'uv.lock') 'version = 1'
-    Write-TestUtf8File (Join-Path $thesis 'src\thesis\__init__.py') '__version__ = "0.1.0"'
-    Write-TestUtf8File (Join-Path $thesis 'notebooks\analysis.ipynb') '{"cells":[],"metadata":{},"nbformat":4,"nbformat_minor":5}'
-    Write-TestUtf8File (Join-Path $thesis 'dataset.csv') "x`n1"
-    Write-TestUtf8File (Join-Path $thesis '.env.local') 'OPENBB_TOKEN=test-only-placeholder'
-    Write-TestUtf8File (Join-Path $thesis '.venv\Lib\site-packages\openbb\assets\reference.json') '{"extensions":[]}'
+    Write-TestUtf8File (Join-Path $study 'uv.lock') 'version = 1'
+    Write-TestUtf8File (Join-Path $study 'src\study\__init__.py') '__version__ = "0.1.0"'
+    Write-TestUtf8File (Join-Path $study 'notebooks\analysis.ipynb') '{"cells":[],"metadata":{},"nbformat":4,"nbformat_minor":5}'
+    Write-TestUtf8File (Join-Path $study 'dataset.csv') "x`n1"
+    Write-TestUtf8File (Join-Path $study '.env.local') 'OPENBB_TOKEN=test-only-placeholder'
+    Write-TestUtf8File (Join-Path $study '.venv\Lib\site-packages\openbb\assets\reference.json') '{"extensions":[]}'
 
     $kernelUser = Join-Path $Root 'kernels\user'
     $kernelSystem = Join-Path $Root 'kernels\system'
@@ -69,7 +69,7 @@ dev = ["jupyterlab>=4", "ipykernel>=6"]
     EnvironmentName = '.venv'
     Base = @{ Name='quant-base'; Path='quant-base'; RequiredDependencies=@('openbb','numpy','pandas'); RepresentativeImports=@('quant_base') }
     OverlayRoot = 'projects'
-    RequiredOverlays = @(@{ Name='thesis'; Path='projects\thesis'; BaseSource='../../quant-base'; RepresentativeImports=@('quant_base','thesis'); NotebookPackages=@('jupyterlab','ipykernel') })
+    RequiredOverlays = @(@{ Name='study'; Path='projects\study'; BaseSource='../../quant-base'; RepresentativeImports=@('quant_base','study'); NotebookPackages=@('jupyterlab','ipykernel') })
     OpenBB = @{ EntryPointGroups=@('openbb_core_extension','openbb_provider_extension','openbb_obbject_extension'); ReferenceRelativePath='.venv\Lib\site-packages\openbb\assets\reference.json'; RepresentativeProviders=@() }
     GlobalKernelRoots = @('$escapedUser','$escapedSystem')
     ProtectedPatterns = @('*.ipynb','*.csv','.env*','data','exports')
@@ -94,15 +94,15 @@ exit /b 0
     [pscustomobject]@{
         Root = $researchRoot
         Base = $base
-        Thesis = $thesis
+        Study = $study
         Config = $configPath
         Bin = $bin
         KernelUser = $kernelUser
         KernelSystem = $kernelSystem
         Protected = @(
-            (Join-Path $thesis 'notebooks\analysis.ipynb'),
-            (Join-Path $thesis 'dataset.csv'),
-            (Join-Path $thesis '.env.local')
+            (Join-Path $study 'notebooks\analysis.ipynb'),
+            (Join-Path $study 'dataset.csv'),
+            (Join-Path $study '.env.local')
         )
     }
 }

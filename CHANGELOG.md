@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.11.0 - 2026-12-05
+
 - Update pins: CodeQL 2.27.6, Dagger 0.21.12 (CLI and engine), `malware_hashes` 2.6.0, Quarto 1.11.9, OpenCode 2.4.4 (Desktop, Windows CLI, NixOS-AI), and capa 10.0.0 (Windows archive and container image).
 - Migrate Spec Kit EARS/TDD to the 1.0.0 standalone `ears-sdd` binary; Ensure retires the 0.1.0 uv-tool wheel and installs the hash-pinned `specify-cli` separately.
 - Pin PowerShell 7 to the current 7.7.0 release (7.6.8 failed Ensure as a downgrade).
@@ -12,7 +14,6 @@
 - Restore static container analysis, binary diffing, and evidence reading under Debian-MW's disabled drive automount without giving it any Windows path. Run streams the case into a private guest directory and validates the returned output: names, types, counts, and sizes, recorded in `output-transfer.json`. `Read-MalwareEvidence.ps1` streams a bundle of the summary, an artifact manifest, and known-schema files into the offline parser container (`evidence_ingest.py --bundle-stdin`) and writes the returned canonical documents itself. Rebuild `MalwareContainerImage` to pick up the new ingestor.
 - Recreate Debian-MW's `/run/user/<uid>` from a `wsl.conf` boot command so rootless Podman survives distro restarts without systemd; RootlessPodman Test reports `RuntimeDirectoryAtBoot`.
 - Retire the `thesis` quant-research overlay: no overlay is required any more (overlays under `projects` are still discovered), and `quant-notebook` defaults to the quant-base environment.
-
 - Replace the Windows Podman machine with Docker Desktop: declare `Docker.DockerDesktop`, pin its WSL disk to `D:\Docker`, and run the pinned Dagger engine as a Docker container.
 - Add `scripts/Set-DockerDesktopState.ps1` to verify the disk location, retire managed Podman launchers and contexts, and explicitly unregister the old `podman-machine-default` distro.
 - Remove the Windows Podman launchers and profile `docker` wrappers; `Debian-MW` keeps its rootless Podman.

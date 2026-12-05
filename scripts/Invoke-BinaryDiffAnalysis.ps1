@@ -32,12 +32,6 @@ function Write-Result {
     $Value | Format-List | Out-Host
 }
 
-function ConvertTo-WslPath {
-    param([Parameter(Mandatory = $true)][string] $WindowsPath)
-    $fullPath = [IO.Path]::GetFullPath($WindowsPath)
-    if ($fullPath -notmatch '^([A-Za-z]):\\(.*)$') { throw "Unsupported Windows path: $fullPath" }
-    "/mnt/$($Matches[1].ToLowerInvariant())/$($Matches[2].Replace('\', '/'))"
-}
 
 function Get-BuildContextFingerprint {
     $records = foreach ($relativePath in @($configuration.BuildInputs | Sort-Object)) {
@@ -141,6 +135,7 @@ $candidatePath = $candidateItem.FullName
 $baselineHash = (Get-FileHash -LiteralPath $baselinePath -Algorithm SHA256).Hash
 $candidateHash = (Get-FileHash -LiteralPath $candidatePath -Algorithm SHA256).Hash
 $buildContextFingerprint = Get-BuildContextFingerprint
+. (Join-Path $PSScriptRoot 'MalwareGuestTransfer.ps1')
 
 $root = if ($CaseRoot) { [IO.Path]::GetFullPath($CaseRoot) } else { Join-Path $repositoryRoot 'evidence\malware' }
 New-Item -ItemType Directory -Path $root -Force | Out-Null
@@ -153,7 +148,8 @@ $caseCandidate = Join-Path $inputDirectory 'candidate'
 [IO.File]::Copy($baselinePath, $caseBaseline, $false)
 [IO.File]::Copy($candidatePath, $caseCandidate, $false)
 
-$wslCase = ConvertTo-WslPath $caseDirectory
+# Run streams the case into a private Debian-MW directory that replaces this token.
+$guestCase = $script:MalwareGuestCaseToken
 $containerName = 'dws-binary-diff-' + [guid]::NewGuid().ToString('N').Substring(0, 12)
 $containerArguments = @(
     'run', '--rm', '--name', $containerName,
@@ -166,9 +162,9 @@ $containerArguments = @(
     '--cpus', [string] $configuration.Limits.Cpus,
     '--user', [string] $configuration.RuntimeUser,
     '--tmpfs', "/tmp:rw,$($configuration.Limits.Tmpfs)",
-    '--mount', "type=bind,source=$wslCase/input/baseline,target=/input/baseline,readonly",
-    '--mount', "type=bind,source=$wslCase/input/candidate,target=/input/candidate,readonly",
-    '--mount', "type=bind,source=$wslCase/output,target=/output",
+    '--mount', "type=bind,source=$guestCase/input/baseline,target=/input/baseline,readonly",
+    '--mount', "type=bind,source=$guestCase/input/candidate,target=/input/candidate,readonly",
+    '--mount', "type=bind,source=$guestCase/output,target=/output",
     $imageReference,
     '--analysis-kind', 'binary-diff',
     '--baseline', '/input/baseline',
@@ -262,7 +258,7 @@ $serviceState = [pscustomobject]@{
 } | ConvertTo-Json -Compress
 & (Join-Path $PSScriptRoot 'Test-MalwareContainerIsolation.ps1') `
     -PodmanInfoJson $podmanInfo -PodmanServiceStateJson $serviceState `
-    -ContainerArguments $containerArguments -CaseRoot $wslCase -RequireReady | Out-Null
+    -ContainerArguments $containerArguments -CaseRoot $guestCase -RequireReady | Out-Null
 
 $imageText = @(& wsl.exe -d $distribution --user $user --exec podman image inspect $imageReference --format '{{json .}}' 2>&1) -join "`n"
 if ($LASTEXITCODE -ne 0) { throw 'The reviewed local image is unavailable. Test or explicitly ensure MalwareContainerImage first.' }
@@ -279,11 +275,16 @@ $manifest.Status = 'running'
 $manifest.ImageId = [string] $image.Id
 $manifest.RuntimeVersion = [string] (($podmanInfo | ConvertFrom-Json -ErrorAction Stop).Version.Version)
 Write-JsonFile -LiteralPath $manifestPath -Value $manifest
-& wsl.exe -d $distribution --user $user --exec timeout --signal=TERM --kill-after=10s `
-    "$($configuration.Limits.DurationSeconds)s" podman @containerArguments
-$containerExitCode = $LASTEXITCODE
+try {
+    $run = Invoke-MalwareGuestContainerRun -Distribution $distribution -User $user -CaseDirectory $caseDirectory `
+        -ContainerArguments $containerArguments -ContainerName $containerName -Configuration $configuration
+} catch {
+    $manifest.Status = 'untrusted-output-rejected'
+    Write-JsonFile -LiteralPath $manifestPath -Value $manifest
+    throw "Binary-diff output could not cross back from $distribution. $($_.Exception.Message)"
+}
+$containerExitCode = $run.ExitCode
 if ($containerExitCode -ne 0) {
-    if ($containerExitCode -eq 124) { & wsl.exe -d $distribution --user $user --exec podman rm --force $containerName 2>$null | Out-Null }
     $manifest.Status = 'failed'
     Write-JsonFile -LiteralPath $manifestPath -Value $manifest
     throw "Binary-diff container exited with code $containerExitCode."

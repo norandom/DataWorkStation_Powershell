@@ -8,6 +8,7 @@
 - Locate machine-scoped malware-analysis tools: copy Rizin's declared install tree and resolve OpenJDK from the registry PATH after an in-run upgrade.
 - Build the malware parser image without drive automount: stream exactly the fingerprinted build inputs into a private Debian-MW directory, and create the analysis user's runtime directory and working directory explicitly for systemd-less rootless Podman.
 - Hold Ghidra at 12.1.2: 12.2 requires JDK 25 and BinExport cannot build for it yet. The pinned-release check now accepts two-part Ghidra tags.
+- Restore static container analysis, binary diffing, and evidence reading under Debian-MW's disabled drive automount without giving it any Windows path. Run streams the case into a private guest directory and validates the returned output: names, types, counts, and sizes, recorded in `output-transfer.json`. `Read-MalwareEvidence.ps1` streams a bundle of the summary, an artifact manifest, and known-schema files into the offline parser container (`evidence_ingest.py --bundle-stdin`) and writes the returned canonical documents itself. Rebuild `MalwareContainerImage` to pick up the new ingestor.
 - Recreate Debian-MW's `/run/user/<uid>` from a `wsl.conf` boot command so rootless Podman survives distro restarts without systemd; RootlessPodman Test reports `RuntimeDirectoryAtBoot`.
 - Retire the `thesis` quant-research overlay: no overlay is required any more (overlays under `projects` are still discovered), and `quant-notebook` defaults to the quant-base environment.
 

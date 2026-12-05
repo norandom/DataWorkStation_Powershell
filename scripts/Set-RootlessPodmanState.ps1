@@ -51,6 +51,12 @@ function Send-BytesToMalwareGuest {
     if ($LASTEXITCODE -ne 0) { throw "Failed to stream '$Destination' into '$distribution' through StandardInput." }
 }
 
+function Get-BoundaryConfiguration {
+    param([Parameter(Mandatory = $true)][string] $Uid, [Parameter(Mandatory = $true)][string] $Gid)
+    if ($Uid -notmatch '^[1-9]\d*$' -or $Gid -notmatch '^[1-9]\d*$') { throw "Unexpected numeric IDs for '$linuxUser': $Uid/$Gid." }
+    $configuration.BoundaryConfiguration.Replace("`r`n", "`n").Replace('{Uid}', $Uid).Replace('{Gid}', $Gid).Trim()
+}
+
 function Get-PackageRows {
     param([string[]] $Names)
     foreach ($package in $Names) {
@@ -97,6 +103,7 @@ function Get-RootlessPodmanState {
     }
 
     $uid = (Invoke-MalwareUserShell 'id -u').Trim()
+    $gid = (Invoke-MalwareUserShell 'id -g').Trim()
     $linuxHome = (Invoke-MalwareUserShell "getent passwd '$linuxUser' | cut -d: -f6").Trim()
     $podmanPackages = @(Get-PackageRows -Names @($configuration.RequiredPackages))
     $dockerPackages = @(Get-PackageRows -Names @($configuration.LegacyDockerPackages))
@@ -132,6 +139,7 @@ function Get-RootlessPodmanState {
     $interopDisabled = $wslConf -match '(?ims)^\s*\[interop\].*?^\s*enabled\s*=\s*false\s*$' -and
         $wslConf -match '(?ims)^\s*\[interop\].*?^\s*appendWindowsPath\s*=\s*false\s*$'
     $automountDisabled = $wslConf -match '(?ims)^\s*\[automount\].*?^\s*enabled\s*=\s*false\s*$'
+    $runtimeDirectoryAtBoot = $wslConf -match ('(?ims)^\s*\[boot\].*?^\s*command\s*=\s*install -d -o {0} -g {1} -m 0700 /run/user/{0}\s*$' -f $uid, $gid)
     $groups = (Invoke-MalwareUserShell 'id -nG').Trim() -split '\s+'
     $withoutSudo = @($groups | Where-Object { $_ -in @('sudo', 'wheel', 'admin') }).Count -eq 0
     $legacyData = @($configuration.LegacyDockerDataPaths | ForEach-Object { Get-PathRecord -LinuxHome $linuxHome -RelativePath $_ })
@@ -156,6 +164,7 @@ function Get-RootlessPodmanState {
         DockerDesktopIntegrated = -not $dockerDesktopIntegrated
         InteropDisabled = $interopDisabled
         AutomountDisabled = $automountDisabled
+        RuntimeDirectoryAtBoot = $runtimeDirectoryAtBoot
         DailyUserWithoutSudo = $withoutSudo
     }
     $pending = @($checks.GetEnumerator() | Where-Object { -not $_.Value } | ForEach-Object Key)
@@ -229,10 +238,12 @@ if (-not (Test-DistributionInstalled)) {
     if ($LASTEXITCODE -ne 0) { throw "Failed to set the default user for $distribution." }
 }
 
+$userIds = @(& wsl.exe -d $distribution --user root --exec id -u $linuxUser; & wsl.exe -d $distribution --user root --exec id -g $linuxUser)
+$boundary = Get-BoundaryConfiguration -Uid ([string] $userIds[0]).Trim() -Gid ([string] $userIds[1]).Trim()
 $currentBoundary = Invoke-MalwareUserShell 'cat /etc/wsl.conf 2>/dev/null || true'
-if ($currentBoundary.Replace("`r`n", "`n").Trim() -ne $configuration.BoundaryConfiguration.Replace("`r`n", "`n").Trim()) {
+if ($currentBoundary.Replace("`r`n", "`n").Trim() -ne $boundary) {
     Write-Host "Applying the restricted WSL boundary and restarting only '$distribution'."
-    Send-BytesToMalwareGuest -Bytes ([Text.Encoding]::UTF8.GetBytes($configuration.BoundaryConfiguration)) -Destination '/etc/wsl.conf'
+    Send-BytesToMalwareGuest -Bytes ([Text.Encoding]::UTF8.GetBytes($boundary + "`n")) -Destination '/etc/wsl.conf'
     & wsl.exe --terminate $distribution | Out-Null
     & wsl.exe -d $distribution --user root --exec true
     if ($LASTEXITCODE -ne 0) { throw "'$distribution' did not start after applying its WSL boundary." }

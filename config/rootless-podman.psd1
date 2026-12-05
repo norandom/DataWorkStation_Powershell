@@ -34,6 +34,8 @@
     )
     Deploy = 'linux/rootless_podman.py'
     RetireDeploy = 'linux/retire_rootless_docker.py'
+    # {Uid}/{Gid} are the analysis user's numeric IDs. The distro runs without systemd, so the
+    # boot command recreates the tmpfs runtime directory rootless Podman needs on every start.
     BoundaryConfiguration = @'
 [interop]
 enabled=false
@@ -41,5 +43,8 @@ appendWindowsPath=false
 
 [automount]
 enabled=false
+
+[boot]
+command=install -d -o {Uid} -g {Gid} -m 0700 /run/user/{Uid}
 '@
 }

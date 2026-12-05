@@ -67,6 +67,9 @@ function Test-Boundary {
     Assert-True ($state -match 'DockerDesktopIntegrated|DockerCommandAbsent') 'Docker Desktop or Docker routing is rejected'
     Assert-True ($state -notmatch 'wsl\.exe --export|wsl\.exe --import') 'the developer distro is never cloned'
     Assert-True ($state -match 'wsl\.exe --install.*--name \$distribution.*--no-launch') 'a missing distro is installed cleanly'
+    $configuration = Import-PowerShellDataFile (Join-Path $repositoryRoot 'config\rootless-podman.psd1')
+    Assert-True ($configuration.BoundaryConfiguration -match '(?m)^\[boot\]\s*\r?\ncommand=install -d -o \{Uid\} -g \{Gid\} -m 0700 /run/user/\{Uid\}\s*$') 'the systemd-less runtime directory is recreated at every boot'
+    Assert-True ($state -match 'RuntimeDirectoryAtBoot') 'Test reports a missing boot-time runtime directory'
 }
 
 function Test-MigrationOrder {
